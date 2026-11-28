@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riz Studio v2 — Atmospheric Motion & Editorial Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <span class="brand-kicker">ATMOSPHERIC MOTION STUDIO</span>
+        <h1>Riz Studio <span class="badge">v2.1</span></h1>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" id="btnResetAll" class="btn btn-ghost" title="Kembalikan pengaturan awal">
+        Reset Studio
+      </button>
+      <button type="button" id="btnExportPng" class="btn btn-secondary">
+        Unduh Cover PNG
+      </button>
+      <button type="button" id="btnRecordVideo" class="btn btn-primary">
+        Rekam & Unduh Video
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- PANEL KIRI: KONTROL -->
+    <section class="control-panel glass">
+      <nav class="tab-nav" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-motion">01 · Latar & Tema</button>
+        <button type="button" class="tab-btn" data-tab="tab-text">02 · Teks & Tata Letak</button>
+        <button type="button" class="tab-btn" data-tab="tab-ideas">03 · Preset & Caption</button>
+      </nav>
+
+      <!-- TAB 1: LATAR & TEMA -->
+      <div id="tab-motion" class="tab-pane active">
+        <div class="control-group">
+          <label class="group-label">Rasio Kanvas & Durasi Loop</label>
+          <div class="grid-2">
+            <select id="aspectRatio" class="input-field">
+              <option value="9:16">9:16 Reels / TikTok (1080×1920)</option>
+              <option value="4:5">4:5 Feed Portrait (1080×1350)</option>
+              <option value="1:1">1:1 Feed Square (1080×1080)</option>
+            </select>
+            <select id="loopDuration" class="input-field">
+              <option value="6">Loop 6 Detik (Cepat)</option>
+              <option value="8" selected>Loop 8 Detik (Standar Reels)</option>
+              <option value="10">Loop 10 Detik (Tenang)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">Konsep Animasi Latar</label>
+          <div id="engineGrid" class="card-grid"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">Tema Palet Warna (8 Nuansa)</label>
+          <div id="themeGrid" class="theme-grid"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label for="motionSpeed">Kecepatan & Intensitas Gerak</label>
+            <span id="motionSpeedVal" class="val-pill">1.0x</span>
+          </div>
+          <input type="range" id="motionSpeed" min="0.4" max="2.0" step="0.1" value="1.0" data-default="1.0" />
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label for="overlayDim">Kegelapan Vignette & Overlay</label>
+            <span id="overlayDimVal" class="val-pill">32%</span>
+          </div>
+          <input type="range" id="overlayDim" min="0" max="75" step="1" value="32" data-default="32" />
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">Suara Hujan & Ambient Synth (Web Audio)</label>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>Aktifkan Audio Hujan Ambient (Ikut Terekam)</span>
+              <input type="checkbox" id="enableAudio" />
+            </label>
+          </div>
+          <div class="slider-header mt-10">
+            <label for="audioVolume">Volume Ambient</label>
+            <span id="audioVolumeVal" class="val-pill">45%</span>
+          </div>
+          <input type="range" id="audioVolume" min="0" max="100" step="1" value="45" data-default="45" />
+        </div>
+      </div>
+
+      <!-- TAB 2: TEKS & TATA LETAK -->
+      <div id="tab-text" class="tab-pane">
+        <div class="control-group">
+          <label class="group-label" for="topKicker">Label Atas (Opsional)</label>
+          <input type="text" id="topKicker" class="input-field" placeholder="Contoh: CATATAN TENGAH MALAM" value="CATATAN MALAM" />
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label class="group-label" for="mainQuote">Teks Utama (apit *kata* untuk aksen warna)</label>
+            <button type="button" id="btnRandomQuote" class="btn-link">Acak Kalimat</button>
+          </div>
+          <textarea id="mainQuote" rows="3" class="input-field">Makin dewasa, ternyata yang dicari bukan lagi keramaian, tapi pikiran yang *tenang* dan ruang untuk *pulih*.</textarea>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="subQuote">Subteks Bawah (Opsional)</label>
+          <input type="text" id="subQuote" class="input-field" placeholder="Contoh: Pelan-pelan saja, tidak perlu terburu-buru." value="Pelan-pelan saja, semua ada waktunya." />
+        </div>
+
+        <!-- PERATAAN & TIPOGRAFI -->
+        <div class="control-group">
+          <label class="group-label">Perataan Teks (Rata Kiri · Tengah · Kanan)</label>
+          <div class="align-group" role="group" aria-label="Perataan Teks">
+            <button type="button" class="align-btn" data-align="left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="18" y2="18"/></svg>
+              <span>Rata Kiri</span>
+            </button>
+            <button type="button" class="align-btn active" data-align="center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="6" y1="12" x2="18" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+              <span>Tengah</span>
+            </button>
+            <button type="button" class="align-btn" data-align="right">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="9" y1="12" x2="21" y2="12"/><line x1="6" y1="18" x2="21" y2="18"/></svg>
+              <span>Rata Kanan</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="control-group">
+            <label class="group-label" for="fontFamily">Gaya Huruf</label>
+            <select id="fontFamily" class="input-field">
+              <option value="sans" selected>Modern Sans (Plus Jakarta)</option>
+              <option value="serif">Editorial Serif (Instrument)</option>
+              <option value="mono">Retro Mono (JetBrains)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="group-label" for="textAnim">Animasi Tipografi</label>
+            <select id="textAnim" class="input-field">
+              <option value="blurFocus" selected>Blur ke Tajam (Cinematic)</option>
+              <option value="spotlight">Sorot Kata (Word Spotlight)</option>
+              <option value="fadeLine">Muncul Per Baris (Line)</option>
+              <option value="typewriter">Mesin Ketik (Typewriter)</option>
+              <option value="static">Statis (Langsung Muncul)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- POSISI & MARGIN KANVAS -->
+        <div class="sub-card">
+          <div class="slider-header">
+            <span class="group-label">Posisi & Batas Margin Kanvas</span>
+            <button type="button" id="btnCenterPos" class="btn-link">Tengahkan Posisi</button>
+          </div>
+
+          <div class="grid-2 mt-10">
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="textPosX">Geser Horizontal (X)</label>
+                <span id="textPosXVal" class="val-pill">0%</span>
+              </div>
+              <input type="range" id="textPosX" min="-25" max="25" step="1" value="0" data-default="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="textPosY">Posisi Vertikal (Y)</label>
+                <span id="textPosYVal" class="val-pill">46%</span>
+              </div>
+              <input type="range" id="textPosY" min="15" max="78" step="1" value="46" data-default="46" />
+            </div>
+          </div>
+
+          <div class="control-group mt-10">
+            <div class="slider-header">
+              <label for="marginX">Margin Kiri & Kanan (Lebar Area Teks)</label>
+              <span id="marginXVal" class="val-pill">11%</span>
+            </div>
+            <input type="range" id="marginX" min="6" max="24" step="1" value="11" data-default="11" />
+          </div>
+        </div>
+
+        <!-- PENGATURAN UKURAN & JARAK (SPACING) -->
+        <div class="sub-card">
+          <span class="group-label">Ukuran & Kerapian Jarak Teks</span>
+
+          <div class="grid-2 mt-10">
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="fontSize">Ukuran Font</label>
+                <span id="fontSizeVal" class="val-pill">42px</span>
+              </div>
+              <input type="range" id="fontSize" min="26" max="64" step="1" value="42" data-default="42" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="lineHeight">Jarak Antarbaris</label>
+                <span id="lineHeightVal" class="val-pill">1.50x</span>
+              </div>
+              <input type="range" id="lineHeight" min="1.15" max="2.15" step="0.05" value="1.50" data-default="1.50" />
+            </div>
+          </div>
+
+          <div class="grid-2 mt-10">
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="letterSpacing">Jarak Antarhuruf</label>
+                <span id="letterSpacingVal" class="val-pill">0px</span>
+              </div>
+              <input type="range" id="letterSpacing" min="-1" max="8" step="0.5" value="0" data-default="0" />
+            </div>
+
+            <div class="control-group">
+              <div class="slider-header">
+                <label for="blockGap">Jarak Label & Subteks</label>
+                <span id="blockGapVal" class="val-pill">26px</span>
+              </div>
+              <input type="range" id="blockGap" min="12" max="60" step="2" value="26" data-default="26" />
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="watermarkText">Watermark Akun (Auto-Save)</label>
+          <input type="text" id="watermarkText" class="input-field" value="@riz.studio" />
+        </div>
+
+        <div class="control-group">
+          <label class="group-label">Lapisan & Detail Tambahan</label>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <span>Tampilkan Teks di Video</span>
+              <input type="checkbox" id="showText" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Garis Pemisah Tipis di Atas Teks</span>
+              <input type="checkbox" id="showDivider" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Panel Kaca Lembut di Belakang Teks</span>
+              <input type="checkbox" id="showGlassCard" />
+            </label>
+            <label class="toggle-row">
+              <span>Efek Film Grain Halus</span>
+              <input type="checkbox" id="showGrain" checked />
+            </label>
+            <label class="toggle-row">
+              <span>Fade-Out Teks di 1 Detik Terakhir (Loop Mulus)</span>
+              <input type="checkbox" id="loopFadeOut" checked />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PRESET & CAPTION -->
+      <div id="tab-ideas" class="tab-pane">
+        <div class="control-group">
+          <label class="group-label">Preset Tema Siap Pakai (Klik untuk Terapkan)</label>
+          <div id="presetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="group-label" for="topicSelect">Generator Hook & Caption TikTok / Reels</label>
+          <div class="grid-2">
+            <select id="topicSelect" class="input-field"></select>
+            <button type="button" id="btnNewCaption" class="btn btn-secondary">Generate Baru</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label class="group-label">Hook Video (3 Detik Pertama)</label>
+            <button type="button" id="btnApplyHook" class="btn-link">Pakai ke Kanvas</button>
+          </div>
+          <div id="generatedHook" class="output-box"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <label class="group-label">Caption + Tagar Siap Posting</label>
+            <button type="button" id="btnCopyCaption" class="btn-link">Salin Caption + Tag</button>
+          </div>
+          <textarea id="generatedCaption" rows="5" class="input-field" readonly></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: LIVE PREVIEW & EXPORT -->
+    <section class="preview-panel glass">
+      <div class="preview-header">
+        <div>
+          <span id="previewMeta" class="meta-badge">9:16 · City Night Bokeh · Midnight Navy</span>
+        </div>
+        <div class="preview-controls">
+          <label class="safezone-toggle">
+            <input type="checkbox" id="showSafeZone" />
+            <span>Safe Zone 9:16</span>
+          </label>
+          <button type="button" id="btnReplay" class="btn btn-ghost btn-sm">Ulang Animasi</button>
+        </div>
+      </div>
+
+      <div class="stage-wrapper">
+        <div id="canvasFrame" class="canvas-frame ratio-9-16">
+          <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+
+          <!-- Garis bantu tengah saat teks digeser -->
+          <div id="snapGuideX" class="snap-guide-x hidden" aria-hidden="true"></div>
+
+          <!-- Overlay Panduan Safe Zone (Tidak Ikut Terekam) -->
+          <div id="safeZoneOverlay" class="safe-zone hidden" aria-hidden="true">
+            <div class="sz-top">Area Status & Kamera</div>
+            <div class="sz-right">Ikon Like / Komen</div>
+            <div class="sz-bottom">Area Caption & Audio TikTok / Reels</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="recordStatus" class="record-status hidden">
+        <div class="progress-track">
+          <div id="recordProgress" class="progress-fill"></div>
+        </div>
+        <span id="recordLabel">Merekam video HD... 0%</span>
+      </div>
+
+      <p class="hint-text">
+        Geser teks langsung di pratinjau untuk mengatur posisi X/Y, atau klik dua kali pada slider untuk reset.
+      </p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
