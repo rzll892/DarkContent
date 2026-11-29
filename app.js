@@ -1,9 +1,18 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'riz_studio_v2_4_state';
+  const STORAGE_KEY = 'riz_studio_v2_6_fast';
 
-  // 1. 13 KONSEP ANIMASI LATAR (TERMASUK 4 VARIASI HOLLOW HOUSE SCRIBBLE)
+  // PILIHAN DURASI LOOP VIDEO (5, 8, 10, 12, 15 DETIK)
+  const DURATION_OPTIONS = [
+    { value: 5, label: '5 Detik (Cepat)' },
+    { value: 8, label: '8 Detik (Standar Reels/TikTok)' },
+    { value: 10, label: '10 Detik (Santai)' },
+    { value: 12, label: '12 Detik (Mendalam)' },
+    { value: 15, label: '15 Detik (Full Story)' }
+  ];
+
+  // 1. 13 KONSEP ANIMASI LATAR
   const ENGINES = [
     {
       id: 'hollowScribble',
@@ -160,10 +169,11 @@
   const PRESETS = [
     {
       name: 'Hollow House Scribble',
-      desc: 'Kepala Rumah Meluruh · Noir · Teks Atas',
+      desc: 'Kepala Rumah Meluruh · Noir · 10 Detik',
       config: {
         engine: 'hollowScribble',
         theme: 'noir',
+        loopDuration: 10,
         fontFamily: 'serif',
         textAlign: 'left',
         textPosX: 0,
@@ -179,10 +189,11 @@
     },
     {
       name: 'Shattered Facade Scribble',
-      desc: 'Wajah Retak Hanyut · Maroon · Teks Atas',
+      desc: 'Wajah Retak Hanyut · Maroon · 10 Detik',
       config: {
         engine: 'shatteredFacade',
         theme: 'maroon',
+        loopDuration: 10,
         fontFamily: 'serif',
         textAlign: 'left',
         textPosX: 0,
@@ -198,10 +209,11 @@
     },
     {
       name: 'Heavy Burden Scribble',
-      desc: 'Beban Gumpalan Arsir · Noir · Teks Atas',
+      desc: 'Beban Gumpalan Arsir · Noir · 10 Detik',
       config: {
         engine: 'heavyBurden',
         theme: 'noir',
+        loopDuration: 10,
         fontFamily: 'sans',
         textAlign: 'left',
         textPosX: 0,
@@ -217,10 +229,11 @@
     },
     {
       name: 'Dissolving Echo Scribble',
-      desc: 'Gema Sketsa Larut · Midnight · Teks Atas',
+      desc: 'Gema Sketsa Larut · Midnight · 10 Detik',
       config: {
         engine: 'dissolvingEcho',
         theme: 'midnight',
+        loopDuration: 10,
         fontFamily: 'serif',
         textAlign: 'left',
         textPosX: 0,
@@ -236,10 +249,11 @@
     },
     {
       name: 'Sketsa Pensil Sunyi',
-      desc: 'Broken Pencil · Monochrome Noir · Rata Kiri',
+      desc: 'Broken Pencil · Monochrome Noir · 8 Detik',
       config: {
         engine: 'pencilSketch',
         theme: 'noir',
+        loopDuration: 8,
         fontFamily: 'serif',
         textAlign: 'left',
         textPosX: 0,
@@ -255,10 +269,11 @@
     },
     {
       name: 'Retakan Kintsugi Gold',
-      desc: 'Kintsugi Fractures · Obsidian Gold · Tengah',
+      desc: 'Kintsugi Fractures · Obsidian Gold · 8 Detik',
       config: {
         engine: 'fractures',
         theme: 'gold',
+        loopDuration: 8,
         fontFamily: 'serif',
         textAlign: 'center',
         textPosX: 0,
@@ -361,7 +376,7 @@
   // DEFAULT STATE
   const DEFAULT_STATE = {
     aspectRatio: '9:16',
-    loopDuration: 8,
+    loopDuration: 10,
     engine: 'hollowScribble',
     theme: 'noir',
     motionSpeed: 1.0,
@@ -395,7 +410,7 @@
 
   // DOM REFERENCES
   const canvas = document.getElementById('studioCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   const canvasFrame = document.getElementById('canvasFrame');
   const previewMeta = document.getElementById('previewMeta');
   const safeZoneOverlay = document.getElementById('safeZoneOverlay');
@@ -404,7 +419,7 @@
   const recordProgress = document.getElementById('recordProgress');
   const recordLabel = document.getElementById('recordLabel');
 
-  // DETERMINISTIC RANDOM GENERATOR UNTUK BENANG ARSIR KUSUT (SCRIBBLE)
+  // DETERMINISTIC RANDOM GENERATOR
   function mulberry32(seed) {
     let a = seed >>> 0;
     return function () {
@@ -453,26 +468,26 @@
   // DATA GEOMETRI 1: HOLLOW HOUSE SCRIBBLE
   const HOLLOW_SCRIBBLE = (() => {
     const auraLoops = [
-      buildScribbleLooper(101, 0.27, 0.21, 0.0, -0.17, 42, 0.045),
-      buildScribbleLooper(202, 0.22, 0.17, 0.02, -0.15, 36, 0.04)
+      buildScribbleLooper(101, 0.27, 0.21, 0.0, -0.17, 36, 0.045),
+      buildScribbleLooper(202, 0.22, 0.17, 0.02, -0.15, 30, 0.04)
     ];
 
     const bodyLoops = [
-      buildScribbleLooper(301, 0.18, 0.14, -0.02, 0.20, 56, 0.032),
-      buildScribbleLooper(302, 0.15, 0.15, -0.02, 0.22, 52, 0.028),
-      buildScribbleLooper(303, 0.055, 0.075, -0.015, 0.055, 38, 0.018),
-      buildScribbleLooper(304, 0.045, 0.12, -0.155, 0.23, 34, 0.02),
-      buildScribbleLooper(305, 0.045, 0.12, 0.125, 0.23, 34, 0.02)
+      buildScribbleLooper(301, 0.18, 0.14, -0.02, 0.20, 46, 0.032),
+      buildScribbleLooper(302, 0.15, 0.15, -0.02, 0.22, 42, 0.028),
+      buildScribbleLooper(303, 0.055, 0.075, -0.015, 0.055, 32, 0.018),
+      buildScribbleLooper(304, 0.045, 0.12, -0.155, 0.23, 28, 0.02),
+      buildScribbleLooper(305, 0.045, 0.12, 0.125, 0.23, 28, 0.02)
     ];
 
     const bodyHatches = [
-      ...buildCrossHatchLines(310, -0.16, 0.10, 0.12, 0.34, 65, 0.55),
-      ...buildCrossHatchLines(311, -0.15, 0.11, 0.11, 0.33, 55, -0.65)
+      ...buildCrossHatchLines(310, -0.16, 0.10, 0.12, 0.34, 48, 0.55),
+      ...buildCrossHatchLines(311, -0.15, 0.11, 0.11, 0.33, 42, -0.65)
     ];
 
     const headLoops = [
-      buildScribbleLooper(401, 0.115, 0.125, -0.02, -0.10, 54, 0.024),
-      buildScribbleLooper(402, 0.085, 0.095, -0.03, -0.11, 44, 0.02)
+      buildScribbleLooper(401, 0.115, 0.125, -0.02, -0.10, 44, 0.024),
+      buildScribbleLooper(402, 0.085, 0.095, -0.03, -0.11, 36, 0.02)
     ];
 
     const houseStructure = [
@@ -488,9 +503,9 @@
     ];
 
     const headHatches = [
-      ...buildCrossHatchLines(410, -0.14, -0.24, 0.18, -0.19, 48, 0.45),
-      ...buildCrossHatchLines(411, -0.11, -0.18, 0.15, -0.04, 62, -0.5),
-      ...buildCrossHatchLines(412, -0.06, -0.16, 0.02, -0.06, 36, 0.85)
+      ...buildCrossHatchLines(410, -0.14, -0.24, 0.18, -0.19, 36, 0.45),
+      ...buildCrossHatchLines(411, -0.11, -0.18, 0.15, -0.04, 45, -0.5),
+      ...buildCrossHatchLines(412, -0.06, -0.16, 0.02, -0.06, 28, 0.85)
     ];
 
     return {
@@ -503,11 +518,11 @@
     };
   })();
 
-  // DATA GEOMETRI 2: SHATTERED FACADE SCRIBBLE (WAJAH RETAK & FRAGMEN ARSIR HANYUT)
+  // DATA GEOMETRI 2: SHATTERED FACADE SCRIBBLE
   const SHATTERED_FACADE = (() => {
     const faceLoops = [
-      buildScribbleLooper(501, 0.15, 0.18, 0.0, -0.11, 60, 0.03),
-      buildScribbleLooper(502, 0.17, 0.13, -0.01, 0.19, 54, 0.032)
+      buildScribbleLooper(501, 0.15, 0.18, 0.0, -0.11, 50, 0.03),
+      buildScribbleLooper(502, 0.17, 0.13, -0.01, 0.19, 44, 0.032)
     ];
     const cracks = [
       [[-0.08, -0.24], [-0.02, -0.14], [0.04, -0.08], [0.01, 0.03]],
@@ -515,7 +530,7 @@
       [[0.04, -0.08], [0.13, -0.12], [0.17, -0.04]],
       [[0.01, 0.03], [-0.06, 0.12], [0.03, 0.24]]
     ];
-    const shards = Array.from({ length: 14 }, (_, i) => {
+    const shards = Array.from({ length: 12 }, (_, i) => {
       const rand = mulberry32(550 + i);
       return {
         x: (rand() - 0.5) * 0.34,
@@ -530,14 +545,14 @@
     return { faceLoops, cracks, shards };
   })();
 
-  // DATA GEOMETRI 3: HEAVY BURDEN SCRIBBLE (SOSOK MEMBUNGKUK MENAHAN BEBAN ARSIR)
+  // DATA GEOMETRI 3: HEAVY BURDEN SCRIBBLE
   const HEAVY_BURDEN = (() => {
     const burdenLoops = [
-      buildScribbleLooper(601, 0.22, 0.15, -0.02, -0.16, 68, 0.05),
-      buildScribbleLooper(602, 0.18, 0.12, -0.03, -0.17, 56, 0.042),
-      buildScribbleLooper(603, 0.14, 0.10, -0.01, -0.15, 44, 0.038)
+      buildScribbleLooper(601, 0.22, 0.15, -0.02, -0.16, 54, 0.05),
+      buildScribbleLooper(602, 0.18, 0.12, -0.03, -0.17, 46, 0.042),
+      buildScribbleLooper(603, 0.14, 0.10, -0.01, -0.15, 36, 0.038)
     ];
-    const burdenHatches = buildCrossHatchLines(610, -0.19, -0.27, 0.16, -0.06, 75, 0.7);
+    const burdenHatches = buildCrossHatchLines(610, -0.19, -0.27, 0.16, -0.06, 55, 0.7);
     const hunchedBody = [
       [[-0.14, 0.25], [-0.09, 0.04], [0.04, -0.04], [0.15, 0.06], [0.13, 0.25]],
       [[-0.09, 0.04], [0.02, 0.13], [0.15, 0.06]],
@@ -546,15 +561,14 @@
     return { burdenLoops, burdenHatches, hunchedBody };
   })();
 
-  // DATA GEOMETRI 4: DISSOLVING ECHO SCRIBBLE (GEMA SKETSA LARUT MENJADI DEBU)
+  // DATA GEOMETRI 4: DISSOLVING ECHO SCRIBBLE
   const DISSOLVING_ECHO = (() => {
-    const headBase = buildScribbleLooper(701, 0.13, 0.15, 0.0, -0.10, 62, 0.026);
-    const torsoBase = buildScribbleLooper(702, 0.17, 0.15, -0.01, 0.19, 58, 0.03);
-    const echoHatches = buildCrossHatchLines(710, -0.15, -0.22, 0.15, 0.28, 70, -0.45);
+    const headBase = buildScribbleLooper(701, 0.13, 0.15, 0.0, -0.10, 50, 0.026);
+    const torsoBase = buildScribbleLooper(702, 0.17, 0.15, -0.01, 0.19, 46, 0.03);
+    const echoHatches = buildCrossHatchLines(710, -0.15, -0.22, 0.15, 0.28, 52, -0.45);
     return { headBase, torsoBase, echoHatches };
   })();
 
-  // HELPER SAMPLING KURVA BEZIER UNTUK SKETSA PENSIL
   function sampleCubicBezier(p0, p1, p2, p3, steps) {
     const pts = [];
     for (let i = 0; i <= steps; i++) {
@@ -578,26 +592,26 @@
   const SKETCH_STROKES = [
     {
       kind: 'guide',
-      pts: Array.from({ length: 45 }, (_, i) => {
-        const a = (i / 44) * Math.PI * 2 - Math.PI * 0.7;
+      pts: Array.from({ length: 40 }, (_, i) => {
+        const a = (i / 39) * Math.PI * 2 - Math.PI * 0.7;
         return [0.04 + Math.cos(a) * 0.072, -0.22 + Math.sin(a) * 0.078];
       })
     },
     {
       kind: 'primary',
-      pts: sampleCubicBezier([0.02, -0.30], [-0.14, -0.24], [-0.24, -0.02], [-0.15, 0.24], 70)
+      pts: sampleCubicBezier([0.02, -0.30], [-0.14, -0.24], [-0.24, -0.02], [-0.15, 0.24], 55)
     },
     {
       kind: 'primary',
-      pts: sampleCubicBezier([-0.15, 0.24], [-0.01, 0.27], [0.15, -0.01], [0.22, 0.24], 65)
+      pts: sampleCubicBezier([-0.15, 0.24], [-0.01, 0.27], [0.15, -0.01], [0.22, 0.24], 50)
     },
     {
       kind: 'primary',
-      pts: sampleCubicBezier([0.09, -0.20], [0.02, -0.10], [0.03, 0.04], [0.16, 0.09], 55)
+      pts: sampleCubicBezier([0.09, -0.20], [0.02, -0.10], [0.03, 0.04], [0.16, 0.09], 45)
     },
     {
       kind: 'gesture',
-      pts: sampleCubicBezier([0.005, -0.29], [-0.16, -0.22], [-0.255, 0.00], [-0.165, 0.23], 60)
+      pts: sampleCubicBezier([0.005, -0.29], [-0.16, -0.22], [-0.255, 0.00], [-0.165, 0.23], 50)
     },
     {
       kind: 'fracture',
@@ -623,19 +637,19 @@
   ];
 
   // PARTICLE & GEOMETRY POOLS
-  const pencilDustSeeds = Array.from({ length: 42 }, (_, i) => ({
+  const pencilDustSeeds = Array.from({ length: 30 }, (_, i) => ({
     x: (((i * 47) % 100) / 100 - 0.5) * 0.72,
     y: (((i * 83) % 100) / 100 - 0.5) * 0.72,
-    size: 1.5 + (i % 3) * 1.2,
+    size: 1.4 + (i % 3) * 1.0,
     driftX: 0.04 + (i % 5) * 0.018,
     driftY: -0.05 - (i % 4) * 0.02,
     phase: (i * 1.13) % (Math.PI * 2),
     isAccent: i % 4 === 0
   }));
 
-  const fractureShards = Array.from({ length: 16 }, (_, i) => {
-    const a1 = (i / 16) * Math.PI * 2;
-    const a2 = ((i + 0.85) / 16) * Math.PI * 2;
+  const fractureShards = Array.from({ length: 14 }, (_, i) => {
+    const a1 = (i / 14) * Math.PI * 2;
+    const a2 = ((i + 0.85) / 14) * Math.PI * 2;
     const rInner = 0.03 + (i % 4) * 0.025;
     const rOuter = 0.24 + (i % 5) * 0.085;
     return {
@@ -650,14 +664,14 @@
     };
   });
 
-  const rippleSeeds = Array.from({ length: 7 }, (_, i) => ({
+  const rippleSeeds = Array.from({ length: 6 }, (_, i) => ({
     x: 0.22 + ((i * 37) % 56) / 100,
     y: 0.42 + ((i * 53) % 44) / 100,
-    offset: i / 7,
+    offset: i / 6,
     maxR: 150 + (i % 4) * 55
   }));
 
-  const bokehSeeds = Array.from({ length: 24 }, (_, i) => ({
+  const bokehSeeds = Array.from({ length: 18 }, (_, i) => ({
     x: ((i * 73) % 100) / 100,
     y: ((i * 41) % 100) / 100,
     r: 35 + ((i * 29) % 110),
@@ -667,7 +681,7 @@
     alpha: 0.12 + (i % 5) * 0.05
   }));
 
-  const rainStreakSeeds = Array.from({ length: 34 }, (_, i) => ({
+  const rainStreakSeeds = Array.from({ length: 26 }, (_, i) => ({
     x: ((i * 53) % 100) / 100,
     y: ((i * 89) % 100) / 100,
     len: 45 + (i % 5) * 28,
@@ -675,7 +689,7 @@
     alpha: 0.06 + (i % 3) * 0.03
   }));
 
-  const starSeeds = Array.from({ length: 95 }, (_, i) => ({
+  const starSeeds = Array.from({ length: 75 }, (_, i) => ({
     x: ((i * 97 + 13) % 1000) / 1000,
     y: ((i * 61 + 29) % 1000) / 1000,
     size: 1.1 + (i % 3) * 0.9,
@@ -683,7 +697,7 @@
     phase: (i * 0.91) % (Math.PI * 2)
   }));
 
-  const emberSeeds = Array.from({ length: 48 }, (_, i) => ({
+  const emberSeeds = Array.from({ length: 36 }, (_, i) => ({
     x: ((i * 67 + 11) % 1000) / 1000,
     y: ((i * 43 + 19) % 1000) / 1000,
     size: 2.2 + (i % 5) * 1.4,
@@ -694,22 +708,23 @@
     alpha: 0.25 + (i % 5) * 0.11
   }));
 
-  // OFF-SCREEN FILM GRAIN TILE
+  // CACHED FILM GRAIN PATTERN (10X LEBIH RINGAN DARI LOOP DRAWIMAGE)
   const grainCanvas = document.createElement('canvas');
-  grainCanvas.width = 180;
-  grainCanvas.height = 180;
+  grainCanvas.width = 256;
+  grainCanvas.height = 256;
   const grainCtx = grainCanvas.getContext('2d');
   (function buildGrainPattern() {
-    const img = grainCtx.createImageData(180, 180);
+    const img = grainCtx.createImageData(256, 256);
     for (let i = 0; i < img.data.length; i += 4) {
       const v = Math.floor(Math.random() * 255);
       img.data[i] = v;
       img.data[i + 1] = v;
       img.data[i + 2] = v;
-      img.data[i + 3] = 16;
+      img.data[i + 3] = 14;
     }
     grainCtx.putImageData(img, 0, 0);
   })();
+  const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
 
   // WEB AUDIO ENGINE
   let audioCtx = null;
@@ -796,12 +811,21 @@
     return sum / (24 * 255);
   }
 
-  // STATE PERSISTENCE
+  // NORMALISASI DURASI & PERSISTENCE
+  function normalizeDuration(val) {
+    const num = Number(val);
+    const allowed = DURATION_OPTIONS.map((o) => o.value);
+    if (allowed.includes(num)) return num;
+    return 10;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_STATE };
-      return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      const parsed = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      parsed.loopDuration = normalizeDuration(parsed.loopDuration);
+      return parsed;
     } catch {
       return { ...DEFAULT_STATE };
     }
@@ -813,6 +837,15 @@
     } catch {
       // Ignore storage quota errors
     }
+  }
+
+  function initDurationDropdown() {
+    const select = document.getElementById('loopDuration');
+    if (!select) return;
+    select.innerHTML = DURATION_OPTIONS.map(
+      (opt) =>
+        `<option value="${opt.value}" ${Number(state.loopDuration) === opt.value ? 'selected' : ''}>${opt.label}</option>`
+    ).join('');
   }
 
   // UI INITIALIZATION
@@ -875,11 +908,12 @@
         const preset = PRESETS[Number(btn.dataset.preset)];
         if (!preset) return;
         state = { ...state, ...preset.config };
+        state.loopDuration = normalizeDuration(state.loopDuration);
         saveState();
         syncInputsFromState();
         renderEngineCards();
         renderThemeChips();
-        updateCanvasDimensions();
+        updateCanvasDimensions(false);
         updateMetaBadge();
         replayAnimation();
       });
@@ -930,20 +964,22 @@
     generatePackage();
   }
 
-  // RESOLUSI HD 1440P UNTUK REKAMAN MP4 TAJAM
-  function updateCanvasDimensions() {
+  // SMART SCALING: 720P RINGAN UNTUK PRATINJAU, 1080P FULL HD SAAT EKSPOR
+  function updateCanvasDimensions(isExportMode = false) {
     canvasFrame.classList.remove('ratio-9-16', 'ratio-4-5', 'ratio-1-1');
+    const baseW = isExportMode ? 1080 : 720;
+
     if (state.aspectRatio === '4:5') {
-      canvas.width = 1440;
-      canvas.height = 1800;
+      canvas.width = baseW;
+      canvas.height = Math.round(baseW * 1.25);
       canvasFrame.classList.add('ratio-4-5');
     } else if (state.aspectRatio === '1:1') {
-      canvas.width = 1440;
-      canvas.height = 1440;
+      canvas.width = baseW;
+      canvas.height = baseW;
       canvasFrame.classList.add('ratio-1-1');
     } else {
-      canvas.width = 1440;
-      canvas.height = 2560;
+      canvas.width = baseW;
+      canvas.height = Math.round((baseW * 16) / 9);
       canvasFrame.classList.add('ratio-9-16');
     }
   }
@@ -951,7 +987,7 @@
   function updateMetaBadge() {
     const eng = ENGINES.find((e) => e.id === state.engine)?.name || '';
     const th = THEMES.find((t) => t.id === state.theme)?.name || '';
-    previewMeta.textContent = `${state.aspectRatio} HD · ${eng} · ${th}`;
+    previewMeta.textContent = `${state.aspectRatio} · ${state.loopDuration}s · ${eng} · ${th}`;
   }
 
   function syncAlignButtons() {
@@ -962,7 +998,7 @@
 
   function syncInputsFromState() {
     document.getElementById('aspectRatio').value = state.aspectRatio;
-    document.getElementById('loopDuration').value = String(state.loopDuration);
+    document.getElementById('loopDuration').value = String(normalizeDuration(state.loopDuration));
     document.getElementById('motionSpeed').value = state.motionSpeed;
     document.getElementById('motionSpeedVal').textContent = `${Number(state.motionSpeed).toFixed(1)}x`;
     document.getElementById('overlayDim').value = state.overlayDim;
@@ -1032,13 +1068,14 @@
     document.getElementById('aspectRatio').addEventListener('change', (e) => {
       state.aspectRatio = e.target.value;
       saveState();
-      updateCanvasDimensions();
+      updateCanvasDimensions(false);
       updateMetaBadge();
     });
 
     document.getElementById('loopDuration').addEventListener('change', (e) => {
-      state.loopDuration = Number(e.target.value);
+      state.loopDuration = normalizeDuration(e.target.value);
       saveState();
+      updateMetaBadge();
       replayAnimation();
     });
 
@@ -1139,7 +1176,7 @@
       syncInputsFromState();
       renderEngineCards();
       renderThemeChips();
-      updateCanvasDimensions();
+      updateCanvasDimensions(false);
       updateMetaBadge();
       replayAnimation();
     });
@@ -1201,10 +1238,14 @@
   }
 
   // =========================================================================
-  // MESIN RENDER CANVAS (13 ANIMASI LATAR + TIPOGRAFI KINETIK)
+  // MESIN RENDER CANVAS
   // =========================================================================
   let loopStartTime = performance.now();
   let isRecording = false;
+  let activeRecorder = null;
+  let activeFileExt = 'mp4';
+  let activeChosenMime = 'video/mp4';
+  let recordedChunks = [];
 
   function replayAnimation() {
     loopStartTime = performance.now();
@@ -1223,12 +1264,11 @@
     ctx.fillRect(0, 0, w, h);
   }
 
-  // HELPER MENGGAMBAR UJUNG PENSIL ARANG AKTIF
-  function drawPencilTip(tipX, tipY, theme, alpha) {
+  function drawPencilTip(tipX, tipY, theme, alpha, scaleRatio) {
     if (tipX === null || tipY === null) return;
     ctx.save();
     ctx.globalAlpha = alpha;
-    const pencilLen = 155;
+    const pencilLen = 115 * scaleRatio;
     const topX = tipX + Math.cos(-Math.PI * 0.32) * pencilLen;
     const topY = tipY + Math.sin(-Math.PI * 0.32) * pencilLen;
 
@@ -1238,7 +1278,7 @@
     pGrad.addColorStop(1, 'transparent');
 
     ctx.strokeStyle = pGrad;
-    ctx.lineWidth = 3.6;
+    ctx.lineWidth = 2.6 * scaleRatio;
     ctx.beginPath();
     ctx.moveTo(tipX, tipY);
     ctx.lineTo(topX, topY);
@@ -1246,7 +1286,7 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(tipX, tipY, 4.2, 0, Math.PI * 2);
+    ctx.arc(tipX, tipY, 3.2 * scaleRatio, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -1258,6 +1298,7 @@
     const cx = w * 0.5;
     const cy = h * 0.61;
     const scale = Math.min(w, h) * 0.84;
+    const lwScale = w / 1080;
 
     const heavySigh = Math.sin(phase);
     const slumpY = heavySigh * 0.014 * scale;
@@ -1285,12 +1326,12 @@
       if (p <= 0) return;
       const count = Math.max(2, Math.floor(pts.length * p));
       ctx.strokeStyle = 'rgba(226, 232, 240, 0.24)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.6 * lwScale;
       ctx.globalAlpha = loopFade * 0.75;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const jx = Math.sin(phase * 2 + i + idx) * 2.2;
-        const jy = Math.cos(phase * 2 + i * 1.3) * 2.2;
+        const jx = Math.sin(phase * 2 + i + idx) * 1.6 * lwScale;
+        const jy = Math.cos(phase * 2 + i * 1.3) * 1.6 * lwScale;
         const px = cx + pts[i][0] * scale + jx;
         const py = cy + pts[i][1] * scale + headNodY * 0.4 + jy;
         if (i === 0) ctx.moveTo(px, py);
@@ -1305,12 +1346,12 @@
       if (p <= 0) return;
       const count = Math.max(2, Math.floor(pts.length * p));
       ctx.strokeStyle = idx < 2 ? 'rgba(248, 250, 252, 0.52)' : 'rgba(226, 232, 240, 0.36)';
-      ctx.lineWidth = idx < 2 ? 2.1 : 1.7;
+      ctx.lineWidth = (idx < 2 ? 2.1 : 1.7) * lwScale;
       ctx.globalAlpha = loopFade;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const jx = Math.sin(phase * 3 + i * 0.9 + idx) * 1.8;
-        const jy = Math.cos(phase * 2 + i * 1.1) * 1.8;
+        const jx = Math.sin(phase * 3 + i * 0.9 + idx) * 1.4 * lwScale;
+        const jy = Math.cos(phase * 2 + i * 1.1) * 1.4 * lwScale;
         const px = cx + pts[i][0] * scale + jx;
         const py = cy + pts[i][1] * scale + slumpY + jy;
         if (i === 0) ctx.moveTo(px, py);
@@ -1323,7 +1364,7 @@
       HOLLOW_SCRIBBLE.bodyHatches.length * Math.min(1, Math.max(0, (revealP - 0.15) / 0.5))
     );
     ctx.strokeStyle = 'rgba(241, 245, 249, 0.34)';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.6 * lwScale;
     ctx.globalAlpha = loopFade;
     ctx.beginPath();
     for (let i = 0; i < bodyHatchCount; i++) {
@@ -1343,12 +1384,12 @@
       if (p <= 0) return;
       const count = Math.max(2, Math.floor(pts.length * p));
       ctx.strokeStyle = 'rgba(248, 250, 252, 0.64)';
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.2 * lwScale;
       ctx.globalAlpha = loopFade;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const jx = Math.sin(phase * 3 + i * 1.4) * 1.7;
-        const jy = Math.cos(phase * 3 + i * 1.2) * 1.7;
+        const jx = Math.sin(phase * 3 + i * 1.4) * 1.3 * lwScale;
+        const jy = Math.cos(phase * 3 + i * 1.2) * 1.3 * lwScale;
         const px = pts[i][0] * scale + jx;
         const py = (pts[i][1] + 0.05) * scale + jy;
         if (i === 0) ctx.moveTo(px, py);
@@ -1361,7 +1402,7 @@
       HOLLOW_SCRIBBLE.headHatches.length * Math.min(1, Math.max(0, (revealP - 0.28) / 0.55))
     );
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.48)';
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.9 * lwScale;
     ctx.globalAlpha = loopFade;
     ctx.beginPath();
     for (let i = 0; i < headHatchCount; i++) {
@@ -1378,7 +1419,7 @@
 
       const isDripOrCrack = sIdx >= 5;
       ctx.strokeStyle = isDripOrCrack ? theme.accent : '#f8fafc';
-      ctx.lineWidth = isDripOrCrack ? 2.6 : 2.9;
+      ctx.lineWidth = (isDripOrCrack ? 2.6 : 2.9) * lwScale;
       ctx.globalAlpha = loopFade * (isDripOrCrack ? 0.82 : 0.9);
 
       const totalSegs = seg.length - 1;
@@ -1412,7 +1453,7 @@
     ctx.restore();
 
     if (revealP < 0.99) {
-      drawPencilTip(activeTipX, activeTipY, theme, 0.88 * loopFade);
+      drawPencilTip(activeTipX, activeTipY, theme, 0.88 * loopFade, lwScale);
     }
 
     for (const d of pencilDustSeeds) {
@@ -1422,7 +1463,7 @@
       ctx.globalAlpha = Math.sin(floatT * Math.PI) * 0.42 * loopFade;
       ctx.fillStyle = d.isAccent ? theme.accent : '#cbd5e1';
       ctx.beginPath();
-      ctx.arc(px, py, d.size, 0, Math.PI * 2);
+      ctx.arc(px, py, d.size * lwScale, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1436,6 +1477,7 @@
     const cx = w * 0.5;
     const cy = h * 0.61;
     const scale = Math.min(w, h) * 0.84;
+    const lwScale = w / 1080;
     const nod = (0.5 - 0.5 * Math.cos(phase)) * 0.02 * scale;
     const revealP = Math.min(1, normT / 0.55);
 
@@ -1446,11 +1488,11 @@
     SHATTERED_FACADE.faceLoops.forEach((pts, idx) => {
       const count = Math.max(2, Math.floor(pts.length * Math.min(1, revealP * 1.3)));
       ctx.strokeStyle = 'rgba(248, 250, 252, 0.52)';
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 2.0 * lwScale;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const px = cx + pts[i][0] * scale + Math.sin(phase * 2 + i + idx) * 1.8;
-        const py = cy + pts[i][1] * scale + nod + Math.cos(phase * 2 + i) * 1.8;
+        const px = cx + pts[i][0] * scale + Math.sin(phase * 2 + i + idx) * 1.4 * lwScale;
+        const py = cy + pts[i][1] * scale + nod + Math.cos(phase * 2 + i) * 1.4 * lwScale;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
@@ -1461,7 +1503,7 @@
       const p = Math.min(1, Math.max(0, (revealP - 0.25 - sIdx * 0.08) / 0.35));
       if (p <= 0) return;
       ctx.strokeStyle = theme.accent;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.5 * lwScale;
       ctx.beginPath();
       for (let i = 0; i < seg.length; i++) {
         const px = cx + seg[i][0] * scale;
@@ -1483,7 +1525,7 @@
       ctx.rotate(sh.rot * t);
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.8 * lwScale;
       const r = sh.size * scale;
       ctx.beginPath();
       ctx.moveTo(-r * 0.5, -r * 0.4);
@@ -1504,6 +1546,7 @@
     const cx = w * 0.5;
     const cy = h * 0.63;
     const scale = Math.min(w, h) * 0.84;
+    const lwScale = w / 1080;
     const pressDown = (0.5 - 0.5 * Math.cos(phase)) * 0.022 * scale;
     const revealP = Math.min(1, normT / 0.58);
 
@@ -1514,7 +1557,7 @@
     HEAVY_BURDEN.hunchedBody.forEach((seg, idx) => {
       const count = Math.max(2, Math.floor(seg.length * Math.min(1, revealP * 1.4)));
       ctx.strokeStyle = 'rgba(248, 250, 252, 0.62)';
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 2.8 * lwScale;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
         const px = cx + seg[i][0] * scale;
@@ -1530,11 +1573,11 @@
       if (p <= 0) return;
       const count = Math.max(2, Math.floor(pts.length * p));
       ctx.strokeStyle = idx === 0 ? theme.accent : 'rgba(241, 245, 249, 0.48)';
-      ctx.lineWidth = idx === 0 ? 2.1 : 1.7;
+      ctx.lineWidth = (idx === 0 ? 2.1 : 1.7) * lwScale;
       ctx.beginPath();
       for (let i = 0; i < count; i++) {
-        const jx = Math.sin(phase * 2.5 + i + idx) * 2.4;
-        const jy = Math.cos(phase * 2.5 + i * 1.2) * 2.4;
+        const jx = Math.sin(phase * 2.5 + i + idx) * 1.8 * lwScale;
+        const jy = Math.cos(phase * 2.5 + i * 1.2) * 1.8 * lwScale;
         const px = cx + pts[i][0] * scale + jx;
         const py = cy + pts[i][1] * scale + pressDown + jy;
         if (i === 0) ctx.moveTo(px, py);
@@ -1547,7 +1590,7 @@
       HEAVY_BURDEN.burdenHatches.length * Math.min(1, Math.max(0, (revealP - 0.3) / 0.5))
     );
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.36)';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.6 * lwScale;
     ctx.beginPath();
     for (let i = 0; i < hatchCount; i++) {
       const [a, b] = HEAVY_BURDEN.burdenHatches[i];
@@ -1566,6 +1609,7 @@
     const cx = w * 0.5;
     const cy = h * 0.61;
     const scale = Math.min(w, h) * 0.84;
+    const lwScale = w / 1080;
     const headDrop = (0.5 - 0.5 * Math.cos(phase)) * 0.025 * scale;
 
     ctx.save();
@@ -1580,11 +1624,11 @@
 
       ctx.globalAlpha = Math.max(0.08, alpha);
       ctx.strokeStyle = eIdx === 0 ? '#f8fafc' : theme.accent;
-      ctx.lineWidth = eIdx === 0 ? 2.3 : 1.5;
+      ctx.lineWidth = (eIdx === 0 ? 2.3 : 1.5) * lwScale;
 
       ctx.beginPath();
       DISSOLVING_ECHO.headBase.forEach((pt, i) => {
-        const px = cx + pt[0] * scale + spreadX + Math.sin(phase * 2 + i) * 1.6;
+        const px = cx + pt[0] * scale + spreadX + Math.sin(phase * 2 + i) * 1.2 * lwScale;
         const py = cy + pt[1] * scale + headDrop + spreadY;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
@@ -1594,7 +1638,7 @@
 
     ctx.globalAlpha = 0.52;
     ctx.strokeStyle = '#f1f5f9';
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 2.0 * lwScale;
     ctx.beginPath();
     DISSOLVING_ECHO.torsoBase.forEach((pt, i) => {
       const px = cx + pt[0] * scale;
@@ -1605,7 +1649,7 @@
     ctx.stroke();
 
     ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.5 * lwScale;
     ctx.beginPath();
     for (const [a, b] of DISSOLVING_ECHO.echoHatches) {
       ctx.moveTo(cx + a[0] * scale, cy + a[1] * scale + headDrop * 0.5);
@@ -1620,7 +1664,7 @@
       ctx.globalAlpha = Math.sin(floatT * Math.PI) * 0.45;
       ctx.fillStyle = d.isAccent ? theme.accent : '#e2e8f0';
       ctx.beginPath();
-      ctx.arc(px, py, d.size * 1.15, 0, Math.PI * 2);
+      ctx.arc(px, py, d.size * lwScale, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1634,23 +1678,13 @@
     const cx = w * 0.5;
     const cy = h * 0.62;
     const scale = Math.min(w, h) * 0.72;
+    const lwScale = w / 1080;
 
     const aura = ctx.createRadialGradient(cx, cy - scale * 0.05, 10, cx, cy, scale * 0.58);
     aura.addColorStop(0, theme.secondaryGlow);
     aura.addColorStop(1, 'transparent');
     ctx.fillStyle = aura;
     ctx.fillRect(0, 0, w, h);
-
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(cx - scale * 0.36, cy + scale * 0.24);
-    ctx.lineTo(cx + scale * 0.36, cy + scale * 0.24);
-    ctx.moveTo(cx - scale * 0.15, cy - scale * 0.42);
-    ctx.lineTo(cx - scale * 0.15, cy + scale * 0.32);
-    ctx.stroke();
-    ctx.restore();
 
     const drawPhase = Math.min(1, normT / 0.72);
     const endFade = normT > 0.86 ? Math.max(0.15, 1 - (normT - 0.86) / 0.14) : 1;
@@ -1674,16 +1708,16 @@
 
       if (stroke.kind === 'guide') {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.6 * lwScale;
       } else if (stroke.kind === 'gesture') {
         ctx.strokeStyle = 'rgba(226, 232, 240, 0.26)';
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = 2.0 * lwScale;
       } else if (stroke.kind === 'fracture') {
         ctx.strokeStyle = theme.accent;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.5 * lwScale;
       } else {
         ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
-        ctx.lineWidth = 3.6;
+        ctx.lineWidth = 3.6 * lwScale;
       }
 
       ctx.globalAlpha = endFade * (stroke.kind === 'fracture' ? 0.65 : 0.9);
@@ -1691,8 +1725,8 @@
 
       for (let i = 0; i < count; i++) {
         const [nx, ny] = stroke.pts[i];
-        const jitterX = Math.sin(phase * 3 + i * 1.7 + sIdx) * 1.8;
-        const jitterY = Math.cos(phase * 2 + i * 1.3 + sIdx) * 1.8;
+        const jitterX = Math.sin(phase * 3 + i * 1.7 + sIdx) * 1.4 * lwScale;
+        const jitterY = Math.cos(phase * 2 + i * 1.3 + sIdx) * 1.4 * lwScale;
         const px = cx + nx * scale + jitterX;
         const py = cy + ny * scale + jitterY;
 
@@ -1708,7 +1742,7 @@
     });
 
     if (tipX !== null && tipY !== null && drawPhase < 0.99) {
-      drawPencilTip(tipX, tipY, theme, 0.85 * endFade);
+      drawPencilTip(tipX, tipY, theme, 0.85 * endFade, lwScale);
     }
 
     for (const d of pencilDustSeeds) {
@@ -1720,7 +1754,7 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = d.isAccent ? theme.accent : '#cbd5e1';
       ctx.beginPath();
-      ctx.arc(px, py, d.size * 1.2, 0, Math.PI * 2);
+      ctx.arc(px, py, d.size * lwScale, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1734,11 +1768,12 @@
     const cx = w * 0.5;
     const cy = h * 0.54;
     const baseR = Math.max(w, h) * 0.48;
+    const lwScale = w / 1080;
     const breath = 0.5 + 0.5 * Math.sin(phase);
 
     ctx.save();
     for (const s of fractureShards) {
-      const shift = s.pushDist * (0.35 + 0.65 * breath);
+      const shift = s.pushDist * lwScale * (0.35 + 0.65 * breath);
       const ox = Math.cos(s.pushDir) * shift;
       const oy = Math.sin(s.pushDir) * shift;
 
@@ -1763,7 +1798,7 @@
 
       ctx.strokeStyle = s.highlight ? theme.accent : 'rgba(255, 255, 255, 0.14)';
       ctx.globalAlpha = s.highlight ? 0.35 + 0.3 * breath : 0.25;
-      ctx.lineWidth = s.highlight ? 2.4 : 1.5;
+      ctx.lineWidth = (s.highlight ? 2.4 : 1.5) * lwScale;
       ctx.stroke();
     }
     ctx.restore();
@@ -1773,17 +1808,18 @@
   function renderUnravelingThreads(w, h, theme, phase) {
     drawBaseGradient(w, h, theme, phase);
 
+    const lwScale = w / 1080;
     ctx.save();
-    const strands = 14;
+    const strands = 12;
     for (let i = 0; i < strands; i++) {
       const ratio = i / strands;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 20) {
+      for (let x = 0; x <= w; x += 24) {
         const nx = x / w;
         const fray = Math.pow(nx, 1.65);
-        const knot = Math.sin(nx * Math.PI * 5 + phase + i * 0.45) * (24 + fray * 170);
-        const drift = Math.cos(nx * Math.PI * 3 - phase + ratio * 4) * (16 + fray * 110);
-        const y = h * 0.56 + (ratio - 0.5) * (45 + fray * 480) + knot + drift;
+        const knot = Math.sin(nx * Math.PI * 5 + phase + i * 0.45) * (24 + fray * 150) * lwScale;
+        const drift = Math.cos(nx * Math.PI * 3 - phase + ratio * 4) * (16 + fray * 100) * lwScale;
+        const y = h * 0.56 + (ratio - 0.5) * (45 + fray * 440) * lwScale + knot + drift;
 
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -1791,7 +1827,7 @@
 
       ctx.strokeStyle = i % 4 === 0 ? theme.accent : '#e2e8f0';
       ctx.globalAlpha = (i % 4 === 0 ? 0.36 : 0.16) * (1 - ratio * 0.35);
-      ctx.lineWidth = i % 4 === 0 ? 2.6 : 1.7;
+      ctx.lineWidth = (i % 4 === 0 ? 2.6 : 1.7) * lwScale;
       ctx.stroke();
     }
     ctx.restore();
@@ -1801,45 +1837,47 @@
   function renderRainRipples(w, h, theme, phase, normT) {
     drawBaseGradient(w, h, theme, phase);
 
+    const lwScale = w / 1080;
     ctx.save();
     for (let idx = 0; idx < rippleSeeds.length; idx++) {
       const rp = rippleSeeds[idx];
       const p = (normT + rp.offset) % 1;
       const rx = rp.x * w;
       const ry = rp.y * h;
-      const radius = 16 + p * rp.maxR * 1.3;
+      const radius = (16 + p * rp.maxR * 1.2) * lwScale;
       const alpha = Math.sin(p * Math.PI) * 0.42;
 
       for (let ring = 0; ring < 2; ring++) {
         const rScale = 1 - ring * 0.28;
-        if (radius * rScale <= 8) continue;
+        if (radius * rScale <= 6) continue;
         ctx.beginPath();
         ctx.ellipse(rx, ry, radius * rScale, radius * rScale * 0.48, 0, 0, Math.PI * 2);
         ctx.strokeStyle = idx % 3 === 0 ? theme.accent : '#cbd5e1';
         ctx.globalAlpha = alpha * (1 - ring * 0.4);
-        ctx.lineWidth = 2.4 - ring * 0.6;
+        ctx.lineWidth = (2.4 - ring * 0.6) * lwScale;
         ctx.stroke();
       }
     }
     ctx.restore();
   }
 
-  // ENGINE 9: CITY NIGHT BOKEH & GLASS RAIN
+  // ENGINE 9: CITY NIGHT BOKEH
   function renderCityBokeh(w, h, theme, phase, tSec) {
     drawBaseGradient(w, h, theme, phase);
 
-    const horizon = ctx.createRadialGradient(w * 0.5, h * 0.85, 40, w * 0.5, h * 0.85, h * 0.65);
+    const lwScale = w / 1080;
+    const horizon = ctx.createRadialGradient(w * 0.5, h * 0.85, 30, w * 0.5, h * 0.85, h * 0.65);
     horizon.addColorStop(0, theme.glow);
     horizon.addColorStop(1, 'transparent');
     ctx.fillStyle = horizon;
     ctx.fillRect(0, 0, w, h);
 
     for (const b of bokehSeeds) {
-      const driftX = Math.sin(phase + b.phase) * 60 * b.speedX;
-      const driftY = Math.cos(phase + b.phase) * 80 * Math.abs(b.speedY);
+      const driftX = Math.sin(phase + b.phase) * 50 * b.speedX * lwScale;
+      const driftY = Math.cos(phase + b.phase) * 70 * Math.abs(b.speedY) * lwScale;
       const cx = b.x * w + driftX;
       const cy = b.y * h + driftY;
-      const pulseR = b.r * 1.3 * (0.92 + 0.1 * Math.sin(phase * 2 + b.phase));
+      const pulseR = b.r * lwScale * (0.92 + 0.1 * Math.sin(phase * 2 + b.phase));
 
       const rad = ctx.createRadialGradient(cx, cy, pulseR * 0.1, cx, cy, pulseR);
       rad.addColorStop(0, theme.glow);
@@ -1855,15 +1893,15 @@
     ctx.globalAlpha = 1;
 
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.8 * lwScale;
     for (const r of rainStreakSeeds) {
       const progress = ((tSec * r.speed * 0.35 + r.y) % 1);
-      const rx = ((r.x * w - progress * 180) + w) % w;
-      const ry = progress * (h + 150) - 75;
+      const rx = ((r.x * w - progress * 150 * lwScale) + w) % w;
+      const ry = progress * (h + 120) - 60;
       ctx.globalAlpha = r.alpha;
       ctx.beginPath();
       ctx.moveTo(rx, ry);
-      ctx.lineTo(rx - 18, ry + r.len * 1.3);
+      ctx.lineTo(rx - 14 * lwScale, ry + r.len * lwScale);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -1873,6 +1911,7 @@
   function renderAuroraMesh(w, h, theme, phase) {
     drawBaseGradient(w, h, theme, phase);
 
+    const lwScale = w / 1080;
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
 
@@ -1893,16 +1932,16 @@
     }
 
     ctx.strokeStyle = theme.glow;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 2.8 * lwScale;
     for (let line = 0; line < 3; line++) {
       ctx.globalAlpha = 0.22 - line * 0.05;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 28) {
+      for (let x = 0; x <= w; x += 32) {
         const nx = x / w;
         const y =
           h * (0.55 + line * 0.07) +
-          Math.sin(nx * Math.PI * 2 + phase + line) * 95 +
-          Math.cos(nx * Math.PI * 3 - phase) * 45;
+          Math.sin(nx * Math.PI * 2 + phase + line) * 85 * lwScale +
+          Math.cos(nx * Math.PI * 3 - phase) * 40 * lwScale;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -1916,7 +1955,8 @@
   function renderStarfield(w, h, theme, phase, normT) {
     drawBaseGradient(w, h, theme, phase);
 
-    const neb = ctx.createRadialGradient(w * 0.7, h * 0.25, 30, w * 0.7, h * 0.25, w * 0.85);
+    const lwScale = w / 1080;
+    const neb = ctx.createRadialGradient(w * 0.7, h * 0.25, 20, w * 0.7, h * 0.25, w * 0.85);
     neb.addColorStop(0, theme.secondaryGlow);
     neb.addColorStop(1, 'transparent');
     ctx.fillStyle = neb;
@@ -1927,7 +1967,7 @@
       ctx.globalAlpha = twinkle * 0.85;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(s.x * w, s.y * h * 0.85, s.size * 1.3, 0, Math.PI * 2);
+      ctx.arc(s.x * w, s.y * h * 0.85, s.size * lwScale, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -1952,7 +1992,7 @@
 
         ctx.globalAlpha = Math.sin(p * Math.PI);
         ctx.strokeStyle = mGrad;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5 * lwScale;
         ctx.beginPath();
         ctx.moveTo(headX, headY);
         ctx.lineTo(tailX, tailY);
@@ -1966,25 +2006,26 @@
   function renderAudioWaves(w, h, theme, phase, audioEnergy) {
     drawBaseGradient(w, h, theme, phase);
 
+    const lwScale = w / 1080;
     const ampBoost = 1 + audioEnergy * 2.6;
     const baseY = h * 0.72;
 
     for (let layer = 0; layer < 7; layer++) {
       const layerRatio = layer / 7;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 22) {
+      for (let x = 0; x <= w; x += 26) {
         const nx = x / w;
         const envelope = Math.sin(nx * Math.PI);
-        const wave1 = Math.sin(nx * Math.PI * 3 + phase + layer * 0.65) * 58 * ampBoost;
-        const wave2 = Math.cos(nx * Math.PI * 5 - phase * 2 + layer) * 26 * ampBoost;
-        const y = baseY + layer * 30 + (wave1 + wave2) * envelope;
+        const wave1 = Math.sin(nx * Math.PI * 3 + phase + layer * 0.65) * 52 * lwScale * ampBoost;
+        const wave2 = Math.cos(nx * Math.PI * 5 - phase * 2 + layer) * 24 * lwScale * ampBoost;
+        const y = baseY + layer * 28 * lwScale + (wave1 + wave2) * envelope;
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
 
       ctx.strokeStyle = layer % 2 === 0 ? theme.accent : '#ffffff';
       ctx.globalAlpha = 0.34 - layerRatio * 0.24;
-      ctx.lineWidth = 2.8 - layerRatio * 0.9;
+      ctx.lineWidth = (2.8 - layerRatio * 0.9) * lwScale;
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -1994,6 +2035,7 @@
   function renderFloatingEmbers(w, h, theme, phase, normT) {
     drawBaseGradient(w, h, theme, phase);
 
+    const lwScale = w / 1080;
     const bottomWarmth = ctx.createLinearGradient(0, h * 0.45, 0, h);
     bottomWarmth.addColorStop(0, 'transparent');
     bottomWarmth.addColorStop(1, theme.glow);
@@ -2003,26 +2045,27 @@
     for (const e of emberSeeds) {
       const cycleProgress = (e.y + normT * e.riseCycles) % 1;
       const py = (1 - cycleProgress) * h;
-      const px = e.x * w + Math.sin(phase * e.freq + e.phase) * e.swayAmp * 1.3;
+      const px = e.x * w + Math.sin(phase * e.freq + e.phase) * e.swayAmp * lwScale;
 
       const edgeFade = Math.sin(cycleProgress * Math.PI);
       ctx.globalAlpha = e.alpha * edgeFade;
 
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, e.size * 4.5);
+      const r = e.size * 4 * lwScale;
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, r);
       glow.addColorStop(0, '#ffffff');
       glow.addColorStop(0.4, theme.accent);
       glow.addColorStop(1, 'transparent');
 
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(px, py, e.size * 4.5, 0, Math.PI * 2);
+      ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   // =========================================================================
-  // TIPOGRAFI KINETIK, PERATAAN KIRI/TENGAH/KANAN, & JARAK PRESISI (SKALA 1440P)
+  // TIPOGRAFI KINETIK (TANPA CPU BLUR BERAT)
   // =========================================================================
   function getFontString(weight, sizePx) {
     if (state.fontFamily === 'serif') {
@@ -2091,7 +2134,7 @@
     const resScale = w / 1080;
     const padX = w * (Number(state.marginX) / 100);
     const shiftX = w * (Number(state.textPosX) / 100);
-    const maxTextWidth = Math.max(320, w - padX * 2);
+    const maxTextWidth = Math.max(240, w - padX * 2);
 
     const leftEdgeX = padX + shiftX;
     const centerEdgeX = w / 2 + shiftX;
@@ -2119,7 +2162,7 @@
     const totalQuoteH = lines.length * lineStep;
 
     let globalTextAlpha = 1;
-    if (state.loopFadeOut && dur >= 3 && tSec > dur - 1.0) {
+    if (state.loopFadeOut && dur >= 4 && tSec > dur - 1.0) {
       globalTextAlpha = Math.max(0, (dur - tSec) / 1.0);
     }
 
@@ -2196,26 +2239,25 @@
 
       let lineAlpha = 1;
       let lineOffsetY = 0;
-      let lineBlur = 0;
+      let lineOffsetX = 0;
 
       if (state.textAnim === 'fadeLine') {
         const delay = lineIdx * 0.35;
         const p = Math.min(1, Math.max(0, (tSec - delay) / 0.65));
-        lineAlpha = p;
-        lineOffsetY = (1 - p) * 22 * resScale;
+        const ease = 1 - Math.pow(1 - p, 3);
+        lineAlpha = ease;
+        lineOffsetY = (1 - ease) * 20 * resScale;
       } else if (state.textAnim === 'blurFocus') {
         const delay = lineIdx * 0.32;
         const p = Math.min(1, Math.max(0, (tSec - delay) / 0.75));
-        lineAlpha = p;
-        lineBlur = Math.round((1 - p) * 12 * resScale);
+        const ease = 1 - Math.pow(1 - p, 3);
+        lineAlpha = ease;
+        lineOffsetX = (1 - ease) * 14 * resScale;
+        lineOffsetY = (1 - ease) * 8 * resScale;
       }
 
       ctx.save();
       applyLetterSpacing(scaledTracking);
-      ctx.globalAlpha = globalTextAlpha * lineAlpha;
-      if (lineBlur > 0 && 'filter' in ctx) {
-        ctx.filter = `blur(${lineBlur}px)`;
-      }
 
       lineTokens.forEach((tok, tokIdx) => {
         const currentWordIndex = wordCounter++;
@@ -2235,7 +2277,7 @@
 
         ctx.globalAlpha = globalTextAlpha * lineAlpha * wordAlpha;
 
-        let cursorX = drawX;
+        let cursorX = drawX + lineOffsetX;
         if (tok.prefix) {
           ctx.fillStyle = '#f8fafc';
           ctx.fillText(tok.prefix, cursorX, lineY + lineOffsetY);
@@ -2289,16 +2331,15 @@
   function renderFrame(now) {
     const w = canvas.width;
     const h = canvas.height;
-    const dur = Math.max(2, Number(state.loopDuration) || 8);
-    const rawElapsed = ((now - loopStartTime) / 1000) * Number(state.motionSpeed || 1);
-    const tSec = ((now - loopStartTime) / 1000) % dur;
+    const dur = normalizeDuration(state.loopDuration);
+    const elapsedReal = (now - loopStartTime) / 1000;
+    const rawElapsed = elapsedReal * Number(state.motionSpeed || 1);
+    const tSec = elapsedReal % dur;
     const normT = (rawElapsed % dur) / dur;
     const phase = normT * Math.PI * 2;
 
     const theme = getActiveTheme();
     const audioEnergy = getAudioEnergy();
-
-    ctx.clearRect(0, 0, w, h);
 
     switch (state.engine) {
       case 'hollowScribble':
@@ -2352,37 +2393,40 @@
       ctx.fillRect(0, 0, w, h);
     }
 
-    if (state.showGrain) {
+    // GRAIN RINGAN VIA PATTERN (1 FILLRECT PER FRAME)
+    if (state.showGrain && grainPattern) {
       ctx.save();
       ctx.globalAlpha = 0.28;
-      const offsetX = Math.floor(Math.random() * 90);
-      const offsetY = Math.floor(Math.random() * 90);
-      for (let gx = -offsetX; gx < w; gx += 180) {
-        for (let gy = -offsetY; gy < h; gy += 180) {
-          ctx.drawImage(grainCanvas, gx, gy);
-        }
-      }
+      ctx.translate(Math.floor(Math.random() * 128), Math.floor(Math.random() * 128));
+      ctx.fillStyle = grainPattern;
+      ctx.fillRect(-128, -128, w + 256, h + 256);
       ctx.restore();
     }
 
     renderTypography(w, h, theme, tSec, dur);
 
-    if (isRecording) {
-      const elapsedReal = (now - loopStartTime) / 1000;
+    if (isRecording && activeRecorder) {
       const pct = Math.min(100, Math.round((elapsedReal / dur) * 100));
       recordProgress.style.width = `${pct}%`;
-      recordLabel.textContent = `Merekam video MP4 HD (1440p)... ${pct}%`;
+      recordLabel.textContent = `Merekam MP4 Full HD (${Math.min(dur, elapsedReal).toFixed(1)}s / ${dur}s)... ${pct}%`;
+
+      if (elapsedReal >= dur && activeRecorder.state === 'recording') {
+        activeRecorder.stop();
+      }
     }
 
     requestAnimationFrame(renderFrame);
   }
 
-  // EKSPOR COVER PNG & REKAM VIDEO MP4 HD (1440P · 12 MBPS)
+  // EKSPOR COVER PNG & REKAM VIDEO MP4 FULL HD (1080P)
   function exportCoverPng() {
+    updateCanvasDimensions(true);
+    renderFrame(performance.now());
     const link = document.createElement('a');
-    link.download = `riz-studio-${state.engine}-HD-${Date.now()}.png`;
+    link.download = `riz-studio-${state.engine}-1080p-${Date.now()}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
+    updateCanvasDimensions(false);
   }
 
   function recordAndDownloadVideo() {
@@ -2393,11 +2437,16 @@
       return;
     }
 
+    // Naikkan ke Full HD 1080p saat mulai merekam
+    updateCanvasDimensions(true);
+
+    const dur = normalizeDuration(state.loopDuration);
     const btnRecord = document.getElementById('btnRecordVideo');
     btnRecord.disabled = true;
     isRecording = true;
     recordStatus.classList.remove('hidden');
     recordProgress.style.width = '0%';
+    recordLabel.textContent = `Menyiapkan rekaman ${dur} detik...`;
 
     if (state.enableAudio) {
       initWebAudio();
@@ -2427,53 +2476,51 @@
     ];
 
     const supportedMp4 = mp4Candidates.find((m) => MediaRecorder.isTypeSupported(m));
-    const chosenMime =
+    activeChosenMime =
       supportedMp4 || fallbackCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-    const fileExt = supportedMp4 ? 'mp4' : 'webm';
+    activeFileExt = supportedMp4 ? 'mp4' : 'webm';
 
-    const options = chosenMime
-      ? { mimeType: chosenMime, videoBitsPerSecond: 12_000_000 }
-      : { videoBitsPerSecond: 12_000_000 };
+    const options = activeChosenMime
+      ? { mimeType: activeChosenMime, videoBitsPerSecond: 8_000_000 }
+      : { videoBitsPerSecond: 8_000_000 };
 
-    const chunks = [];
+    recordedChunks = [];
     const recorder = new MediaRecorder(finalStream, options);
+    activeRecorder = recorder;
 
     recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) chunks.push(e.data);
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
     };
 
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: chosenMime || 'video/mp4' });
+      const blob = new Blob(recordedChunks, { type: activeChosenMime || 'video/mp4' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `riz-studio-${state.engine}-1440p-${state.loopDuration}s.${fileExt}`;
+      a.download = `riz-studio-${state.engine}-1080p-${dur}s.${activeFileExt}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
 
       isRecording = false;
+      activeRecorder = null;
       btnRecord.disabled = false;
       recordStatus.classList.add('hidden');
+      // Kembalikan ke mode pratinjau ringan 720p setelah selesai
+      updateCanvasDimensions(false);
     };
 
     replayAnimation();
-    recorder.start(200);
-
-    const durationMs = Number(state.loopDuration) * 1000;
-    setTimeout(() => {
-      if (recorder.state === 'recording') {
-        recorder.stop();
-      }
-    }, durationMs + 80);
+    recorder.start(250);
   }
 
   // BOOTSTRAP APP
+  initDurationDropdown();
   renderEngineCards();
   renderThemeChips();
   renderPresets();
   initTopicGenerator();
   syncInputsFromState();
-  updateCanvasDimensions();
+  updateCanvasDimensions(false);
   updateMetaBadge();
   bindEvents();
   requestAnimationFrame(renderFrame);
