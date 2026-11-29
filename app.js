@@ -2429,7 +2429,7 @@
     return muxerLoadPromise;
   }
 
-  // RENDER AUDIO AMBIENT OFFLINE AGAR DURASI AUDIO SAMA PERSIS DENGAN VIDEO
+  // RENDER AUDIO AMBIENT OFFLINE AGAR DURASI AUDIO IDENTIK DENGAN VIDEO
   async function renderOfflineAmbientAudio(durSec) {
     const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OfflineCtx || !state.enableAudio) return null;
@@ -2483,27 +2483,29 @@
     return await offlineCtx.startRendering();
   }
 
-  // PILIH CODEC H.264 YANG DIDUKUNG HARDWARE/SOFTWARE PERANGKAT
+  // PILIH CODEC H.264 YANG DIDUKUNG (UTAMAKAN SOFTWARE ENCODER AGAR TIDAK DROP FRAME)
   async function getSupportedH264Config(width, height, fps) {
     const candidates = [
-      'avc1.42002a', // H.264 Baseline Level 4.2 (paling kompatibel semua GPU & HP)
+      'avc1.42002a', // H.264 Baseline Level 4.2
       'avc1.4d002a', // H.264 Main Level 4.2
-      'avc1.64002a', // H.264 High Level 4.2
-      'avc1.42E01E'  // H.264 Constrained Baseline
+      'avc1.64002a'  // H.264 High Level 4.2
     ];
     for (const codec of candidates) {
-      const cfg = {
-        codec,
-        width,
-        height,
-        bitrate: 7_500_000,
-        framerate: fps
-      };
-      try {
-        const res = await VideoEncoder.isConfigSupported(cfg);
-        if (res.supported) return cfg;
-      } catch {
-        // lanjut kandidat berikutnya
+      for (const accel of ['prefer-software', 'no-preference']) {
+        const cfg = {
+          codec,
+          width,
+          height,
+          bitrate: 7_000_000,
+          framerate: fps,
+          hardwareAcceleration: accel
+        };
+        try {
+          const res = await VideoEncoder.isConfigSupported(cfg);
+          if (res.supported) return cfg;
+        } catch {
+          // lanjut kandidat berikutnya
+        }
       }
     }
     return null;
@@ -2521,7 +2523,7 @@
     updateCanvasDimensions(false);
   }
 
-  // EKSPOR VIDEO MP4 PRESISI (15 DETIK AKURAT DI GOOGLE PHOTOS & TIKTOK)
+  // EKSPOR VIDEO MP4 PRESISI (TERKUNCI TEPAT 15.00 DETIK / 450 FRAME)
   async function recordAndDownloadVideo() {
     if (isRecording) return;
 
@@ -2544,7 +2546,8 @@
 
       const MuxerLib = await ensureMp4MuxerLoaded();
       const FPS = 30;
-      const totalFrames = dur * FPS; // 15s * 30 = 450 frame pas
+      const totalFrames = dur * FPS; // 15 detik = tepat 450 frame
+      const frameDurationUs = Math.floor(1_000_000 / FPS); // 33333 mikrodetik
       const videoConfig = await getSupportedH264Config(width, height, FPS);
 
       if (!videoConfig) {
@@ -2568,7 +2571,8 @@
               sampleRate: audioBuffer.sampleRate
             }
           : undefined,
-        fastStart: 'in-memory'
+        fastStart: 'in-memory',
+        firstTimestampBehavior: 'offset'
       });
 
       const videoEncoder = new VideoEncoder({
@@ -2614,35 +2618,39 @@
         await audioEncoder.flush();
       }
 
-      // Render deterministik tepat totalFrames (450 frame untuk 15 detik)
+      // Render satu per satu dan pastikan setiap batch selesai dikodekan
       for (let frameIdx = 0; frameIdx < totalFrames; frameIdx++) {
         const exactSec = frameIdx / FPS;
-        const timestampUs = Math.round(exactSec * 1_000_000);
-        const durationUs = Math.round((1 / FPS) * 1_000_000);
+        const timestampUs = frameIdx * frameDurationUs;
 
         drawSceneAtTime(exactSec, dur);
 
-        const frame = new VideoFrame(canvas, {
+        // Pastikan GPU selesai merender kanvas sebelum ditangkap VideoFrame
+        const bitmap = await createImageBitmap(canvas);
+        const frame = new VideoFrame(bitmap, {
           timestamp: timestampUs,
-          duration: durationUs
+          duration: frameDurationUs
         });
 
-        videoEncoder.encode(frame, { keyFrame: frameIdx % (FPS * 2) === 0 });
+        videoEncoder.encode(frame, { keyFrame: frameIdx % FPS === 0 }); // Keyframe setiap 1 detik
         frame.close();
+        bitmap.close();
 
-        if (videoEncoder.encodeQueueSize > 8) {
+        // Kuras antrean setiap 5 frame agar encoder tidak pernah drop frame
+        if (videoEncoder.encodeQueueSize >= 5) {
           await videoEncoder.flush();
         }
 
-        if (frameIdx % 6 === 0 || frameIdx === totalFrames - 1) {
+        if (frameIdx % 5 === 0 || frameIdx === totalFrames - 1) {
           const pct = Math.min(100, Math.round(((frameIdx + 1) / totalFrames) * 100));
           recordProgress.style.width = `${pct}%`;
-          recordLabel.textContent = `Merender MP4 Full HD (${exactSec.toFixed(1)}s / ${dur}s)... ${pct}%`;
+          recordLabel.textContent = `Merender MP4 (${frameIdx + 1}/${totalFrames} frame · ${dur}s)... ${pct}%`;
           await new Promise((r) => setTimeout(r, 0));
         }
       }
 
       await videoEncoder.flush();
+      videoEncoder.close();
       muxer.finalize();
 
       const blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
